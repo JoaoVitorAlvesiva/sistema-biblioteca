@@ -231,7 +231,7 @@ public class Main {
 				    id = lerInt();
 
 				    try {
-				        idExiste = sis.verificarIdExistenteLivros(id);
+				        idExiste = sis.buscarPorIdLivro(id).isPresent();
 
 				        if (idExiste) {
 				            System.out.println("Alterando o livro com o ID: " + id);
@@ -261,7 +261,7 @@ public class Main {
 						try {
 							sis.alterarTituloLivro(id, novoTitulo);
 							System.out.println("Título alterado com sucesso");
-						} catch (ValidacaoException e) {
+						} catch (ValidacaoException | BuscaException e) {
 							System.err.println(e.getMessage());
 						}
 						break;
@@ -274,7 +274,7 @@ public class Main {
 							sis.alterarAutorLivro(id, novoAutor);
 							System.out.println("Autor alterado com sucesso");
 
-						} catch (ValidacaoException e) {
+						} catch (ValidacaoException | BuscaException e) {
 							System.err.println(e.getMessage());
 						}
 						break;
@@ -286,7 +286,7 @@ public class Main {
 						try {
 							sis.alterarAnoLivro(id, novoAno);
 							System.out.println("Ano alterado com sucesso");
-						} catch (ValidacaoException e) {
+						} catch (ValidacaoException | BuscaException e) {
 							System.out.println(e.getMessage());
 						}
 						break;
@@ -309,7 +309,7 @@ public class Main {
 				try {
 					sis.excluirlivro(id);
 					System.out.println("Livro excluído com sucesso!");
-				} catch (ValidacaoException e) {
+				} catch (ValidacaoException | BuscaException e) {
 					System.err.println(e.getMessage());
 				}
 			}

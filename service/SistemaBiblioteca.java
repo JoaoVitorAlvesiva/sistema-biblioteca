@@ -70,12 +70,9 @@ public class SistemaBiblioteca {
 
 
 	public void alterarNomeUsuario(int id, String novoNome) throws ValidacaoException {
-		if (usuarios.isEmpty()) {
-			throw new ValidacaoException("Não existe nenhum usuário cadastrado");
-		}
-		if (!verificarIdExistenteUsuarios(id)) {
-			throw new ValidacaoException("Não existe nenhum usuário com esse Id");
-		}
+
+		buscarUsuarioPorId(id).orElseThrow(() -> new ValidacaoException("Não existe nenhum usuário com esse Id"));
+
 		if (novoNome == null || novoNome.trim().length() < 3) {
 			throw new ValidacaoException("Nome do usuário deve ter ao menos 3 caracteres");
 		}
@@ -89,12 +86,7 @@ public class SistemaBiblioteca {
 	}
 
 	public void alterarEmailUsuario(int id, String novoEmail) throws ValidacaoException {
-		if (usuarios.isEmpty()) {
-			throw new ValidacaoException("Não existe nenhum usuário cadastrado");
-		}
-		if (!verificarIdExistenteUsuarios(id)) {
-			throw new ValidacaoException("Não existe nenhum usuário com esse Id");
-		}
+		buscarUsuarioPorId(id).orElseThrow(() -> new ValidacaoException("Não existe nenhum usuário com esse Id"));
 		if (!Usuario.verificarEmail(novoEmail)) {
 			throw new ValidacaoException("Email inválido: " + novoEmail);
 		}
@@ -108,15 +100,12 @@ public class SistemaBiblioteca {
 	}
 
 	public void excluirUsuario(int id) throws ValidacaoException {
-		if (usuarios.isEmpty()) {
-			throw new ValidacaoException("Não existe nenhum usuário cadastrado");
-		}
 		if (id <= 0) {
 			throw new ValidacaoException("Id inválido");
 		}
-		if (!verificarIdExistenteUsuarios(id)) {
-			throw new ValidacaoException("Não existe nenhum usuário com esse Id");
-		}
+
+		buscarUsuarioPorId(id).orElseThrow(() -> new ValidacaoException("Não existe nenhum usuário com esse Id"));
+
 		if (verificarExistenciaEmprestimoUsuario(id)) {
 			throw new ValidacaoException("Usuário possui empréstimo ativo");
 		}
@@ -136,9 +125,6 @@ public class SistemaBiblioteca {
 		return usuarios.get(id).getNome().equalsIgnoreCase(novoNome.trim());
 	}
 
-	private boolean verificarIdExistenteUsuarios(int id) {
-		return usuarios.containsKey(id);
-	}
 
 	private boolean verificarEmailDuplicado(String email, int idIgnorado) {
 		if (email == null) {
@@ -198,13 +184,10 @@ public class SistemaBiblioteca {
 	}
 
 
-	public void alterarTituloLivro(int id, String novoTitulo) throws ValidacaoException {
-		if (livros.isEmpty()) {
-			throw new ValidacaoException("Não existe nenhum livro cadastrado");
-		}
-		if (!verificarIdExistenteLivros(id)) {
-			throw new ValidacaoException("Não existe nenhum livro com esse ID cadastrado");
-		}
+	public void alterarTituloLivro(int id, String novoTitulo) throws ValidacaoException,BuscaException {
+
+		buscarPorIdLivro(id).orElseThrow(() -> new BuscaException("Não existe nenhum livro com esse ID"));
+
 		if (novoTitulo == null || novoTitulo.trim().length() < 3) {
 			throw new ValidacaoException("Título deve ter ao menos 3 caracteres");
 		}
@@ -214,13 +197,10 @@ public class SistemaBiblioteca {
 		livros.get(id).setTitulo(novoTitulo.trim());
 	}
 
-	public void alterarAutorLivro(int id, String novoAutor) throws ValidacaoException {
-		if (livros.isEmpty()) {
-			throw new ValidacaoException("Não existe nenhum livro cadastrado");
-		}
-		if (!verificarIdExistenteLivros(id)) {
-			throw new ValidacaoException("Não existe nenhum livro com esse ID cadastrado");
-		}
+	public void alterarAutorLivro(int id, String novoAutor) throws ValidacaoException,BuscaException {
+
+		buscarPorIdLivro(id).orElseThrow(() -> new BuscaException("Não existe nenhum livro com esse ID"));
+
 		if (novoAutor == null || novoAutor.trim().length() < 3) {
 			throw new ValidacaoException("Nome do novo autor deve ter ao menos 3 caracteres");
 		}
@@ -230,13 +210,10 @@ public class SistemaBiblioteca {
 		livros.get(id).setAutor(novoAutor.trim());
 	}
 
-	public void alterarAnoLivro(int id, int novoAno) throws ValidacaoException {
-		if (livros.isEmpty()) {
-			throw new ValidacaoException("Não existe nenhum livro cadastrado");
-		}
-		if (!verificarIdExistenteLivros(id)) {
-			throw new ValidacaoException("Não existe nenhum livro com esse ID cadastrado");
-		}
+	public void alterarAnoLivro(int id, int novoAno) throws ValidacaoException,BuscaException {
+
+		buscarPorIdLivro(id).orElseThrow(() -> new BuscaException("Não existe nenhum livro com esse ID"));
+
 		if (novoAno <= 0) {
 			throw new ValidacaoException("Ano tem que ser maior que 0");
 		}
@@ -246,16 +223,13 @@ public class SistemaBiblioteca {
 		livros.get(id).setAno(novoAno);
 	}
 
-	public void excluirlivro(int id) throws ValidacaoException {
-		if (livros.isEmpty()) {
-			throw new ValidacaoException("Não existe nenhum livro cadastrado");
-		}
+	public void excluirlivro(int id) throws ValidacaoException,BuscaException {
 		if (id <= 0) {
 			throw new ValidacaoException("Id inválido");
 		}
-		if (!verificarIdExistenteLivros(id)) {
-			throw new ValidacaoException("Não existe nenhum livro com esse Id");
-		}
+
+		buscarPorIdLivro(id).orElseThrow(() -> new BuscaException("Não existe nenhum livro com esse ID"));
+
 		if (verificarExistenciaEmprestimoLivro(id)) {
 			throw new ValidacaoException("Livro possui empréstimo ativo");
 		}
@@ -284,8 +258,8 @@ public class SistemaBiblioteca {
 		return false;
 	}
 
-	public boolean verificarIdExistenteLivros(int id) {
-		return livros.containsKey(id);
+	public Optional<Livro> buscarPorIdLivro(int id) {
+		return Optional.ofNullable(livros.get(id));
 	}
 
 	// ============================================================
@@ -294,12 +268,11 @@ public class SistemaBiblioteca {
 
 	public void fazerEmprestimo(int idLivro, int idUsuario, int diasEmprestimo)
 			throws ValidacaoException, BuscaException, LimiteEmprestimosException {
-		if (!verificarIdExistenteLivros(idLivro)) {
-			throw new BuscaException("Não existe nenhum livro com esse ID");
-		}
-		if (!verificarIdExistenteUsuarios(idUsuario)) {
-			throw new BuscaException("Não existe nenhum usuário com esse ID");
-		}
+
+		buscarPorIdLivro(idLivro).orElseThrow(() -> new BuscaException("Não existe nenhum livro com esse ID"));
+
+		buscarUsuarioPorId(idUsuario).orElseThrow(() -> new ValidacaoException("Não existe nenhum usuário com esse Id"));
+
 		if (!livros.get(idLivro).getDisponivel()) {
 			throw new ValidacaoException("Livro indisponível");
 		}
@@ -340,9 +313,9 @@ public class SistemaBiblioteca {
 		if (usuarios.isEmpty()) {
 			throw new ValidacaoException("Não existe nenhum usuário cadastrado");
 		}
-		if (!verificarIdExistenteUsuarios(idUsuario)) {
-			throw new ValidacaoException("Não existe nenhum usuário com esse Id");
-		}
+
+		buscarUsuarioPorId(idUsuario).orElseThrow(() -> new ValidacaoException("Não existe nenhum usuário com esse Id"));
+
 		 ArrayList<Emprestimo> emprestimosUsuario = new ArrayList<>();
 		 for(Emprestimo emprestimo : emprestimos) {
 			 if(emprestimo.getUsuario().getId() == idUsuario) {
