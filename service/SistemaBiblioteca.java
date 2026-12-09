@@ -2,6 +2,7 @@ package service;
 
 import java.util.*;
 import java.util.stream.Collectors;
+import dto.ResumoEmprestimoDTO;
 
 import model.Emprestimo;
 import model.Livro;
@@ -363,6 +364,20 @@ public class SistemaBiblioteca {
 				.sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()))
 				.limit(3)
 				.map(Map.Entry::getKey)
+				.toList();
+	}
+
+	public List<ResumoEmprestimoDTO> relatorioEmprestimosAbertos(){
+		return emprestimos.stream()
+				.filter(Emprestimo::estaAtivo)
+				.map(e ->new ResumoEmprestimoDTO(e.getUsuario().getNome(),e.getLivro().getTitulo(),e.getDataDevolucao()))
+				.toList();
+	}
+
+	public List<ResumoEmprestimoDTO> relatorioEmprestimosEncerrados(){
+		return emprestimos.stream()
+				.filter(e -> !e.estaAtivo())
+				.map(e ->new ResumoEmprestimoDTO(e.getUsuario().getNome(),e.getLivro().getTitulo(),e.getDataDevolucao()))
 				.toList();
 	}
 
