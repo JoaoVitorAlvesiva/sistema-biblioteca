@@ -1,9 +1,6 @@
 package service;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 import model.Emprestimo;
 import model.Livro;
@@ -171,17 +168,21 @@ public class SistemaBiblioteca {
 		return new ArrayList<>(livros.values());
 	}
 
-	public Livro buscaLivro(String titulo) throws ValidacaoException, BuscaException {
-		if (titulo != null && titulo.trim().length() >= 3) {
-			for (Livro livro : livros.values()) {
-				if (livro.getTitulo().trim().equalsIgnoreCase(titulo.trim())) {
-					return livro;
-				}
-			}
-			throw new BuscaException("Livro não encontrado");
-		} else
+	public List<Livro> buscarLivro(String termo) throws ValidacaoException, BuscaException {
+
+        List<Livro> encontrados = null;
+        if (termo == null || termo.trim().length() < 3) {
 			throw new ValidacaoException("Título inválido");
-	}
+		}
+            encontrados = livros.values().stream()
+                    .filter(l -> l.getTitulo().toLowerCase(Locale.ROOT).contains(termo.toLowerCase(Locale.ROOT).trim()))
+                    .toList();
+        if (encontrados.isEmpty()) {
+			throw new BuscaException("Livro não encontrado");
+		}
+
+		return encontrados;
+    }
 
 
 	public void alterarTituloLivro(int id, String novoTitulo) throws ValidacaoException,BuscaException {

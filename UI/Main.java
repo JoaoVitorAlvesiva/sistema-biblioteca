@@ -209,9 +209,9 @@ public class Main {
 				System.out.println("Digite o título do livro: ");
 				titulo = sc.nextLine().trim();
 				try {
-					Livro livro = sis.buscaLivro(titulo);
+					List<Livro> livros = sis.buscarLivro(titulo);
 					System.out.println("Livro encontrado : ");
-					imprimirLivros(List.of(livro));
+					imprimirLivros(livros);
 				} catch (BuscaException e) {
 					System.err.println(e.getMessage());
 				} catch (ValidacaoException e) {
