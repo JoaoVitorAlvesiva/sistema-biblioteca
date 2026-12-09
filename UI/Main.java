@@ -2,8 +2,10 @@ package UI;
 
 import java.util.InputMismatchException;
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
 
+import dto.ResumoEmprestimoDTO;
 import model.Emprestimo;
 import model.Livro;
 import model.Usuario;
@@ -68,12 +70,12 @@ public class Main {
 		int escolha;
 		do {
 			System.out.println("----------Menu Usuário----------");
-			System.out.println("1-Cadastrar");
-			System.out.println("2-Listar");
-			System.out.println("3-Buscar");
-			System.out.println("4-Atualizar");
-			System.out.println("5-Excluir");
-			System.out.println("6-Voltar");
+			System.out.println("1 - Cadastrar");
+			System.out.println("2 - Listar");
+			System.out.println("3 - Buscar");
+			System.out.println("4 - Atualizar");
+			System.out.println("5 - Excluir");
+			System.out.println("6 - Voltar");
 			escolha = lerInt();
 
 			switch (escolha) {
@@ -179,12 +181,12 @@ public class Main {
 		int escolha;
 		do {
 			System.out.println("----------Menu Livro----------");
-			System.out.println("1-Cadastrar");
-			System.out.println("2-Listar");
-			System.out.println("3-Buscar");
-			System.out.println("4-Atualizar");
-			System.out.println("5-Excluir");
-			System.out.println("6-Voltar");
+			System.out.println("1 - Cadastrar");
+			System.out.println("2 - Listar");
+			System.out.println("3 - Buscar");
+			System.out.println("4 - Atualizar");
+			System.out.println("5 - Excluir");
+			System.out.println("6 - Voltar");
 			escolha = lerInt();
 
 			switch (escolha) {
@@ -334,11 +336,11 @@ public class Main {
 		int escolha;
 		do {
 			System.out.println("----------Menu Empréstimos----------");
-			System.out.println("1-Realizar empréstimo");
-			System.out.println("2-Listar empréstimos");
-			System.out.println("3-Buscar empréstimos do Usuário");
-			System.out.println("4-Devolver livro");
-			System.out.println("5-Voltar");
+			System.out.println("1 - Realizar empréstimo");
+			System.out.println("2 - Listar empréstimos");
+			System.out.println("3 - Buscar empréstimos do Usuário");
+			System.out.println("4 - Devolver livro");
+			System.out.println("5 - Voltar");
 			escolha = lerInt();
 			switch (escolha) {
 			case 1: {
@@ -420,7 +422,69 @@ public class Main {
 	}
 
 	static void menuRelatorios(SistemaBiblioteca sis){
+		int opcao;
+		do {
+			System.out.println("----------Relatórios----------");
+			System.out.println("1 - Livros disponíveis");
+			System.out.println("2 - Livros por autor");
+			System.out.println("3 - Usuários com empréstimos ativos");
+			System.out.println("4 - Top 3 livros mais emprestados");
+			System.out.println("5 - Empréstimos abertos");
+			System.out.println("6 - Empréstimos encerrados");
+			System.out.println("7 - Voltar");
 
+			opcao = lerInt();
+
+			switch (opcao) {
+				case 1: {
+					imprimirLivros(sis.livrosDisponiveis());
+					break;
+				}
+				case 2 :{
+                    Map<String, List<Livro>> livrosPorAutor = sis.livroPorAutor();
+					if(livrosPorAutor.isEmpty()){
+						System.err.println("Nenhum Livro Cadastrado");
+					}else{
+						livrosPorAutor.forEach((autor,livros)-> {
+							System.out.println("Autor : "+autor);
+							imprimirLivros(livros);
+						} );
+					}
+
+					break;
+				}
+				case 3 :{
+
+					imprimirUsuarios(sis.usuariosEmprestimosAtivos());
+					break;
+				}
+				case 4 :{
+					imprimirLivros(sis.livrosMaisEmprestados());break;
+				}
+				case 5 :{
+					imprimirResumos(sis.relatorioEmprestimosAbertos());
+					break;
+				}
+				case 6:{
+					imprimirResumos(sis.relatorioEmprestimosEncerrados());
+					break;
+				}
+				case 7:{
+					break;
+				}
+                default:
+					System.err.println("Opção inválida");
+			}
+		} while (opcao != 7);
+
+	}
+
+	private static void imprimirResumos(List<ResumoEmprestimoDTO> resumos) {
+		if (resumos.isEmpty()) {
+			System.out.println("Nenhum empréstimo encontrado.");
+			return;
+		}
+		resumos.forEach(dto -> System.out.println(dto.resumoFormatado()));
 	}
 
 	static int lerInt() {
@@ -458,4 +522,5 @@ public class Main {
 			System.out.println(emprestimo);
 		}
 	}
+
 }
