@@ -39,7 +39,7 @@ public class Livro {
 		return autor;
 	}
 
-	public boolean getDisponivel() {
+	public boolean isDisponivel() {
 		return disponivel;
 	}
 	

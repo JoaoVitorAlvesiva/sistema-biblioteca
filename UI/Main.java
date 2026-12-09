@@ -30,7 +30,8 @@ public class Main {
 			System.out.println("1-Usuários");
 			System.out.println("2-Livros");
 			System.out.println("3-Empréstimos");
-			System.out.println("4-Encerrar programa:");
+			System.out.println("4-Relatórios : ");
+			System.out.println("5-Encerrar o programa : ");
 			escolha = lerInt();
 			System.out.println("-----------------------------");
 
@@ -48,6 +49,11 @@ public class Main {
 				break;
 			}
 			case 4: {
+				menuRelatorios(sis);
+				break;
+			}
+
+			case 5 :{
 				System.out.println("Programa encerrado!");
 				break;
 			}
@@ -55,7 +61,7 @@ public class Main {
 			default:
 				System.out.println("Opção inválida");
 			}
-		} while (escolha != 4);
+		} while (escolha != 5);
 	}
 
 	static void menuUsuario(SistemaBiblioteca sis) throws ValidacaoException {
@@ -412,6 +418,11 @@ public class Main {
 
 		} while (escolha != 5);
 	}
+
+	static void menuRelatorios(SistemaBiblioteca sis){
+
+	}
+
 	static int lerInt() {
 		while (true) {
 			try {

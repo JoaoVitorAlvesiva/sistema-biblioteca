@@ -1,6 +1,7 @@
 package service;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 import model.Emprestimo;
 import model.Livro;
@@ -274,7 +275,7 @@ public class SistemaBiblioteca {
 
 		buscarUsuarioPorId(idUsuario).orElseThrow(() -> new ValidacaoException("Não existe nenhum usuário com esse Id"));
 
-		if (!livros.get(idLivro).getDisponivel()) {
+		if (!livros.get(idLivro).isDisponivel()) {
 			throw new ValidacaoException("Livro indisponível");
 		}
 		if (contarEmprestimoAtivos(idUsuario) >= LIMITE_EMPRESTIMOS_ATIVOS) {
@@ -329,6 +330,40 @@ public class SistemaBiblioteca {
 			    );
 			}
 		 return emprestimosUsuario;
+	}
+
+	// ============================================================
+	// Relatorio Emprestimos
+	// ============================================================
+
+	public List<Livro> livrosDisponiveis(){
+		return livros.values().stream()
+				.filter(Livro::isDisponivel)
+				.toList();
+	}
+
+	public Map<String,List<Livro>> livroPorAutor(){
+		return livros.values().stream()
+				.collect(Collectors.groupingBy(Livro::getAutor));
+	}
+
+	public List<Usuario> usuariosEmprestimosAtivos(){
+		return emprestimos.stream()
+				.filter(Emprestimo::estaAtivo)
+				.map(Emprestimo::getUsuario)
+				.distinct()
+				.toList();
+	}
+
+	public List<Livro> livrosMaisEmprestados(){
+		Map<Livro,Long> contagemPorLivro = emprestimos.stream()
+				.collect(Collectors.groupingBy(Emprestimo::getLivro, Collectors.counting()));
+
+		return contagemPorLivro.entrySet().stream()
+				.sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()))
+				.limit(3)
+				.map(Map.Entry::getKey)
+				.toList();
 	}
 
 	// ============================================================
