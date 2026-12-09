@@ -3,6 +3,7 @@ package service;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
 
 import model.Emprestimo;
 import model.Livro;
@@ -165,6 +166,10 @@ public class SistemaBiblioteca {
 			}
 		}
 		return false;
+	}
+
+	public Optional<Usuario> buscarUsuarioPorId(int id){
+		return Optional.ofNullable(usuarios.get(id));
 	}
 
 	// ============================================================
