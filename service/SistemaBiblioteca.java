@@ -370,14 +370,14 @@ public class SistemaBiblioteca {
 	public List<ResumoEmprestimoDTO> relatorioEmprestimosAbertos(){
 		return emprestimos.stream()
 				.filter(Emprestimo::estaAtivo)
-				.map(e ->new ResumoEmprestimoDTO(e.getUsuario().getNome(),e.getLivro().getTitulo(),e.getDataDevolucao()))
+				.map(e ->new ResumoEmprestimoDTO(e.getUsuario().getNome(),e.getLivro().getTitulo(),e.getDataPrevista()))
 				.toList();
 	}
 
 	public List<ResumoEmprestimoDTO> relatorioEmprestimosEncerrados(){
 		return emprestimos.stream()
 				.filter(e -> !e.estaAtivo())
-				.map(e ->new ResumoEmprestimoDTO(e.getUsuario().getNome(),e.getLivro().getTitulo(),e.getDataDevolucao()))
+				.map(e ->new ResumoEmprestimoDTO(e.getUsuario().getNome(),e.getLivro().getTitulo(),e.getDataPrevista()))
 				.toList();
 	}
 

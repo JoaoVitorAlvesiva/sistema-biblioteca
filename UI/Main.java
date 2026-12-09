@@ -446,6 +446,7 @@ public class Main {
 						System.err.println("Nenhum Livro Cadastrado");
 					}else{
 						livrosPorAutor.forEach((autor,livros)-> {
+							System.out.println();
 							System.out.println("Autor : "+autor);
 							imprimirLivros(livros);
 						} );
