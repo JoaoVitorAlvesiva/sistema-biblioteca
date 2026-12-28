@@ -1,14 +1,17 @@
 # Sistema de Biblioteca (Console)
 
-Sistema de gerenciamento de biblioteca em Java puro, executado no terminal. Permite cadastrar usuários e livros, realizar empréstimos, registrar devoluções com cálculo de multa por atraso e consultar o histórico de empréstimos.
+Sistema de gerenciamento de biblioteca em Java executado no terminal. Permite cadastrar usuários e livros, realizar empréstimos, registrar devoluções com cálculo de multa por atraso, consultar histórico e gerar relatórios.
 
-Projeto de estudo: versão do **Capítulo 1 (Java: revisão direcionada)** da apostila de Back-end Java Júnior. Nas próximas etapas ele evolui para Streams/Optional/Records, Maven, API REST com Spring Boot e PostgreSQL.
+Projeto de estudo da apostila de **Back-end Java Júnior**: já conta com **Streams, `Optional` e `record`** (Cap. 2), estrutura **Maven**, **Java 21** e **testes automatizados com JUnit 5**. Nas próximas etapas evolui para API REST com Spring Boot e PostgreSQL.
 
 ## Tecnologias
 
-- Java 16 ou superior (recomendado JDK 21 LTS)
-- `java.time` (`LocalDate`, `ChronoUnit`) para datas e prazos
+- **Java 21 LTS**
+- **Apache Maven** com **Maven Wrapper** (dependências, build e empacotamento)
+- **JUnit 5** (`junit-jupiter` 5.11.4) + `maven-surefire-plugin`
+- `java.time` (`LocalDate`, `ChronoUnit`, `DateTimeFormatter`) para datas e prazos
 - Collections (`LinkedHashMap` para usuários e livros, `ArrayList` para empréstimos)
+- Streams API, `Optional` e Java `record` (`ResumoEmprestimoDTO`)
 - Git e GitHub
 
 ## Funcionalidades
@@ -16,6 +19,7 @@ Projeto de estudo: versão do **Capítulo 1 (Java: revisão direcionada)** da ap
 - **Usuários:** cadastrar, listar, buscar por nome, atualizar (nome e e-mail) e excluir.
 - **Livros:** cadastrar, listar, buscar por título, atualizar (título, autor e ano) e excluir.
 - **Empréstimos:** realizar empréstimo, listar todos, listar por usuário e devolver livro.
+- **Relatórios:** livros disponíveis, livros por autor, usuários com empréstimos ativos, top 3 livros mais emprestados, empréstimos em aberto e empréstimos encerrados.
 - Dados de demonstração carregados na inicialização (4 usuários, 8 livros e 4 empréstimos).
 
 ## Regras de negócio
@@ -35,66 +39,89 @@ Projeto de estudo: versão do **Capítulo 1 (Java: revisão direcionada)** da ap
 
 ## Como executar
 
-Pré-requisito: JDK 16 ou superior instalado (`java -version`).
+Pré-requisito: **JDK 21** instalado (`java -version`).
 
-Na pasta `src`, que contém os pacotes `model`, `exception`, `service` e `UI`:
+Não é necessário instalar o Maven: o projeto inclui o **Maven Wrapper**, que baixa a versão configurada na primeira execução (requer internet).
+
+### 1. Clonar o repositório
 
 ```bash
-# compilar
-javac -encoding UTF-8 -d ../bin model/*.java exception/*.java service/*.java UI/*.java
-
-# executar
-java -Dfile.encoding=UTF-8 -cp ../bin UI.Main
+git clone https://github.com/JoaoVitorAlvesiva/Sistema-biblioteca.git
+cd Sistema-biblioteca
 ```
 
-No Eclipse ou IntelliJ, basta executar a classe `UI.Main`.
+### 2. Testar e empacotar
 
-## Como usar o menu
+Windows (PowerShell):
 
-```
-1-Usuários      -> cadastrar, listar, buscar, atualizar, excluir
-2-Livros        -> cadastrar, listar, buscar, atualizar, excluir
-3-Empréstimos   -> realizar, listar, buscar por usuário, devolver
-4-Encerrar programa
+```powershell
+.\mvnw.cmd clean test
+.\mvnw.cmd clean package
 ```
 
-Exemplo de fluxo: listar empréstimos (opção 3 > 2), devolver o empréstimo 1 (3 > 4) e listar novamente para ver o status `Devolvido` e a multa, se houver atraso.
+Linux ou macOS:
+
+```bash
+./mvnw clean test
+./mvnw clean package
+```
+
+- `clean test`: compila o projeto e executa os testes.
+- `clean package`: faz o mesmo e gera o `.jar` em `target/`.
+
+Com o Maven instalado, também é possível usar `mvn clean test` e `mvn clean package`.
+
+### 3. Executar a aplicação
+
+Depois do `clean package`:
+
+```bash
+java -jar target/sistema-biblioteca-1.0-SNAPSHOT.jar
+```
+
+## Testes
+
+| Classe | O que verifica |
+|---|---|
+| `LivroTest` | Emprestar torna o livro indisponível; emprestar um livro indisponível lança exceção |
+| `SistemaBibliotecaTest` | Buscar um livro inexistente lança exceção; título com menos de 3 caracteres é recusado |
 
 ## Estrutura do projeto
 
 ```
-model/
-  Usuario.java, Livro.java, Emprestimo.java, StatusEmprestimo.java
-exception/
-  ValidacaoException.java, BuscaException.java, LimiteEmprestimosException.java
-service/
-  SistemaBiblioteca.java    -> regras de negócio (Singleton)
-UI/
-  Main.java                 -> menus e entrada de dados
+.mvn/             -> configuração do Maven Wrapper
+src/
+  main/java/io/github/joaovitoralvesiva/
+    dto/          -> ResumoEmprestimoDTO
+    exception/    -> ValidacaoException, BuscaException, LimiteEmprestimosException
+    model/        -> Usuario, Livro, Emprestimo, StatusEmprestimo
+    service/      -> SistemaBiblioteca (regras de negócio, Singleton)
+    ui/           -> Main (menus e entrada de dados)
+  test/java/io/github/joaovitoralvesiva/
+    model/        -> LivroTest
+    service/      -> SistemaBibliotecaTest
+mvnw, mvnw.cmd    -> scripts do Maven Wrapper
+pom.xml
 ```
 
 ## Decisões técnicas
 
-- **Encapsulamento:** atributos `private`, `id` como `final` e métodos que expressam intenção (`Livro.emprestar()`, `Livro.devolver()`, `Emprestimo.devolver()`) no lugar de setters genéricos.
-- **Construtores privados com `getInstance`:** validam os dados antes de criar o objeto, garantindo estado sempre consistente.
-- **`equals` e `hashCode` por `id`** nas entidades.
+- **Encapsulamento:** atributos privados e métodos que expressam intenção, como `emprestar()` e `devolver()`.
 - **Singleton** em `SistemaBiblioteca`, que concentra as regras; o `Main` cuida apenas de menu e entrada.
-- **Exceções próprias (checked):** `ValidacaoException`, `BuscaException` e `LimiteEmprestimosException`, tratadas no `Main`.
-- **Histórico preservado:** o empréstimo tem `StatusEmprestimo` (`ATIVO`, `DEVOLVIDO`, `ATRASADO`), data prevista e data real de devolução.
-- **Listas protegidas:** `listarX()` devolve uma cópia, sem expor as coleções internas.
-- **`Map` para usuários e livros:** busca direta por ID (`get`/`containsKey`), sem laços com `break`; `LinkedHashMap` mantém a ordem de cadastro. Empréstimos ficam em `ArrayList`, pois a ordem importa e são filtrados por usuário.
-- **Entrada segura:** o método `lerInt()` evita que o programa feche ao digitar letras onde se espera número.
-- **Menus enxutos:** `imprimirUsuarios`, `imprimirLivros` e `imprimirEmprestimos` concentram os cabeçalhos e listagens.
+- **Exceções próprias** para validação, busca e limite de empréstimos.
+- **Histórico preservado:** a devolução altera o status do empréstimo, sem apagá-lo.
+- **`Map` para usuários e livros:** busca direta por ID; o `LinkedHashMap` mantém a ordem de cadastro.
+- **DTO com `record`:** os relatórios de empréstimos retornam apenas os dados necessários.
 
 ## Próximos passos
 
 - Trocar `double` por `BigDecimal` no cálculo da multa.
 - Atualizar o status para `ATRASADO` automaticamente.
-- Validar duplicidade de e-mail e título também no cadastro.
-- Mover a validação para dentro das entidades (no lugar de setters genéricos).
-- Cap. 2: Streams, `Optional`, records e menu de relatórios.
-- Migrar para Maven, testes com JUnit e depois API REST com Spring Boot.
+- Validar duplicidade de nome, e-mail e título também no cadastro.
+- Mover a validação para dentro das entidades.
+- Ampliar os testes (limite de empréstimos, multa e exclusão).
+- Criar a API REST com Spring Boot e PostgreSQL.
 
 ## Autor
 
-João Vitor Alves Silva — [LinkedIn](https://www.linkedin.com/) · [GitHub](https://github.com/)
+João Vitor Alves Silva — [LinkedIn](https://www.linkedin.com/in/joao-vitor-alves-silva-aaa8bb2aa) · [GitHub](https://github.com/JoaoVitorAlvesiva)
