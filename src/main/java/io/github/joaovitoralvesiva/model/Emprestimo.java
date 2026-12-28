@@ -1,10 +1,10 @@
-package model;
+package io.github.joaovitoralvesiva.model;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 
-import exception.ValidacaoException;
+import io.github.joaovitoralvesiva.exception.ValidacaoException;
 
 public class Emprestimo {
 	private final int id;

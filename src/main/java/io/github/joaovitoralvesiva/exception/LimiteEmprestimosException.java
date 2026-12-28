@@ -1,4 +1,4 @@
-package exception;
+package io.github.joaovitoralvesiva.exception;
 
 public class LimiteEmprestimosException extends Exception {
     public LimiteEmprestimosException(String mensagem){

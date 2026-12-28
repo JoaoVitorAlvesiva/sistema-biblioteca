@@ -1,4 +1,4 @@
-package UI;
+package io.github.joaovitoralvesiva.UI;
 
 import java.util.InputMismatchException;
 import java.util.List;
@@ -6,13 +6,13 @@ import java.util.Map;
 import java.util.Scanner;
 
 import dto.ResumoEmprestimoDTO;
-import model.Emprestimo;
-import model.Livro;
-import model.Usuario;
-import exception.BuscaException;
-import exception.LimiteEmprestimosException;
-import exception.ValidacaoException;
-import service.SistemaBiblioteca;
+import io.github.joaovitoralvesiva.model.Emprestimo;
+import io.github.joaovitoralvesiva.model.Livro;
+import io.github.joaovitoralvesiva.model.Usuario;
+import io.github.joaovitoralvesiva.exception.BuscaException;
+import io.github.joaovitoralvesiva.exception.LimiteEmprestimosException;
+import io.github.joaovitoralvesiva.exception.ValidacaoException;
+import io.github.joaovitoralvesiva.service.SistemaBiblioteca;
 
 public class Main {
 
