@@ -1,5 +1,5 @@
-package model;
-import exception.ValidacaoException;
+package io.github.joaovitoralvesiva.model;
+import io.github.joaovitoralvesiva.exception.ValidacaoException;
 
 public class Livro {
 	private final int id;

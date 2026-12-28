@@ -1,4 +1,4 @@
-package exception;
+package io.github.joaovitoralvesiva.exception;
 
 public class ValidacaoException extends RuntimeException {
 

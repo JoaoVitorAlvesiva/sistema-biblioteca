@@ -1,4 +1,4 @@
-package model;
+package io.github.joaovitoralvesiva.model;
 
 public enum StatusEmprestimo {
     ATIVO("Ativo"),

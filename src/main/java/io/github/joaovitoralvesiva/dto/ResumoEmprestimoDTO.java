@@ -1,6 +1,6 @@
-package dto;
+package io.github.joaovitoralvesiva.dto;
 
-import exception.ValidacaoException;
+import io.github.joaovitoralvesiva.exception.ValidacaoException;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;

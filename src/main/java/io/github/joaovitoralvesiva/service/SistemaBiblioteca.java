@@ -1,15 +1,15 @@
-package service;
+package io.github.joaovitoralvesiva.service;
 
 import java.util.*;
 import java.util.stream.Collectors;
-import dto.ResumoEmprestimoDTO;
+import io.github.joaovitoralvesiva.dto.ResumoEmprestimoDTO;
 
-import model.Emprestimo;
-import model.Livro;
-import model.Usuario;
-import exception.BuscaException;
-import exception.LimiteEmprestimosException;
-import exception.ValidacaoException;
+import io.github.joaovitoralvesiva.model.Emprestimo;
+import io.github.joaovitoralvesiva.model.Livro;
+import io.github.joaovitoralvesiva.model.Usuario;
+import io.github.joaovitoralvesiva.exception.BuscaException;
+import io.github.joaovitoralvesiva.exception.LimiteEmprestimosException;
+import io.github.joaovitoralvesiva.exception.ValidacaoException;
 
 public class SistemaBiblioteca {
 	private static final int LIMITE_EMPRESTIMOS_ATIVOS = 3;
@@ -404,15 +404,18 @@ public class SistemaBiblioteca {
 	}
 
 	private void inicializarEmprestimos() throws ValidacaoException {
-		registrarEmprestimoInicial(1, 1, 7);
-		registrarEmprestimoInicial(1, 2, 14);
-		registrarEmprestimoInicial(3, 3, 10);
-		registrarEmprestimoInicial(4, 4, 7);
+		List<Usuario> u = listarUsuarios();
+		List<Livro> l = listarLivros();
+
+		registrarEmprestimoInicial(u.get(0), l.get(0), 7);
+		registrarEmprestimoInicial(u.get(0), l.get(1), 14);
+		registrarEmprestimoInicial(u.get(2), l.get(2), 10);
+		registrarEmprestimoInicial(u.get(3), l.get(3), 7);
 	}
 
-	private void registrarEmprestimoInicial(int idUsuario, int idLivro, int dias) throws ValidacaoException {
-		Emprestimo emprestimo = Emprestimo.getInstance(usuarios.get(idUsuario), livros.get(idLivro), dias);
-		livros.get(idLivro).emprestar();
+	private void registrarEmprestimoInicial(Usuario usuario, Livro livro, int dias) throws ValidacaoException {
+		Emprestimo emprestimo = Emprestimo.getInstance(usuario, livro, dias);
+		livro.emprestar();
 		emprestimos.add(emprestimo);
 	}
 
