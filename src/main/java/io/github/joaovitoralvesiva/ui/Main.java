@@ -1,11 +1,11 @@
-package io.github.joaovitoralvesiva.UI;
+package io.github.joaovitoralvesiva.ui;
 
 import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 
-import dto.ResumoEmprestimoDTO;
+import io.github.joaovitoralvesiva.dto.ResumoEmprestimoDTO;
 import io.github.joaovitoralvesiva.model.Emprestimo;
 import io.github.joaovitoralvesiva.model.Livro;
 import io.github.joaovitoralvesiva.model.Usuario;

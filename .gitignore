@@ -37,4 +37,3 @@ build/
 
 ### Mac OS ###
 .DS_Store
-"@ | Set-Content -Path .gitignore -Encoding Ascii
